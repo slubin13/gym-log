@@ -1,0 +1,1497 @@
+<meta charset="utf-8">
+<title>Gym Log</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gym Log">
+<meta name="theme-color" content="#16151d">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="manifest" href="manifest.json">
+<style>
+  :root {
+    --bg: #f6f5f8;
+    --surface: #ffffff;
+    --raised: #efedf3;
+    --line: #e2e0e9;
+    --line-strong: #cfccdb;
+    --text: #191922;
+    --muted: #6f6d83;
+    --faint: #9a98ac;
+    --accent: #5b48d6;
+    --accent-soft: #ece9fb;
+    --on-accent: #ffffff;
+
+    --z-easy: #6b7186;
+    --z-under: #2f93a3;
+    --z-target: #2f9660;
+    --z-over: #c07d16;
+    --z-max: #cc4b4b;
+
+    --shadow: 0 1px 2px rgba(25, 25, 34, .06), 0 8px 24px -16px rgba(25, 25, 34, .35);
+    --r: 14px;
+    --pad: 16px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #131319;
+      --surface: #1c1c25;
+      --raised: #242430;
+      --line: #2c2c3a;
+      --line-strong: #3b3b4d;
+      --text: #eae9f2;
+      --muted: #9a98b0;
+      --faint: #6d6b82;
+      --accent: #8f80ff;
+      --accent-soft: #262040;
+      --on-accent: #14121f;
+
+      --z-easy: #7b819a;
+      --z-under: #46bccf;
+      --z-target: #4cc287;
+      --z-over: #e0a53c;
+      --z-max: #f0706e;
+
+      --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px -18px rgba(0, 0, 0, .9);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #131319;
+    --surface: #1c1c25;
+    --raised: #242430;
+    --line: #2c2c3a;
+    --line-strong: #3b3b4d;
+    --text: #eae9f2;
+    --muted: #9a98b0;
+    --faint: #6d6b82;
+    --accent: #8f80ff;
+    --accent-soft: #262040;
+    --on-accent: #14121f;
+    --z-easy: #7b819a;
+    --z-under: #46bccf;
+    --z-target: #4cc287;
+    --z-over: #e0a53c;
+    --z-max: #f0706e;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px -18px rgba(0, 0, 0, .9);
+  }
+
+  :root[data-theme="light"] {
+    --bg: #f6f5f8;
+    --surface: #ffffff;
+    --raised: #efedf3;
+    --line: #e2e0e9;
+    --line-strong: #cfccdb;
+    --text: #191922;
+    --muted: #6f6d83;
+    --faint: #9a98ac;
+    --accent: #5b48d6;
+    --accent-soft: #ece9fb;
+    --on-accent: #ffffff;
+    --z-easy: #6b7186;
+    --z-under: #2f93a3;
+    --z-target: #2f9660;
+    --z-over: #c07d16;
+    --z-max: #cc4b4b;
+    --shadow: 0 1px 2px rgba(25, 25, 34, .06), 0 8px 24px -16px rgba(25, 25, 34, .35);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 16px;
+    line-height: 1.45;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .mono {
+    font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #app {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 0 0 96px;
+  }
+
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+  /* ---------- header ---------- */
+
+  header.bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: saturate(180%) blur(14px);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    border-bottom: 1px solid var(--line);
+    padding: max(10px, env(safe-area-inset-top)) 0 0;
+  }
+
+  .bar-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px var(--pad) 8px;
+  }
+
+  .wordmark {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    margin: 0;
+  }
+  .wordmark span { color: var(--accent); }
+
+  .week-label {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    background: none;
+    border: 0;
+    padding: 2px 0;
+  }
+
+  .days {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding: 0 var(--pad) 10px;
+    scrollbar-width: none;
+  }
+  .days::-webkit-scrollbar { display: none; }
+
+  .day-pill {
+    scroll-snap-align: center;
+    flex: 0 0 auto;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    border-radius: 999px;
+    padding: 7px 13px;
+    font-size: 12px;
+    font-weight: 650;
+    letter-spacing: .06em;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .day-pill .dot {
+    width: 6px; height: 6px; border-radius: 999px;
+    background: var(--line-strong);
+  }
+  .day-pill.part .dot { background: var(--z-over); }
+  .day-pill.full .dot { background: var(--z-target); }
+  .day-pill.today { border-color: var(--accent); color: var(--accent); }
+  .day-pill.on {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+  .day-pill.on .dot { background: color-mix(in srgb, var(--on-accent) 60%, transparent); }
+
+  /* ---------- day head ---------- */
+
+  .day-head {
+    padding: 22px var(--pad) 6px;
+  }
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .split {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -.025em;
+    line-height: 1.08;
+    margin: 2px 0 12px;
+    text-wrap: balance;
+  }
+
+  .meter {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .meter .track {
+    flex: 1;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--line);
+    overflow: hidden;
+  }
+  .meter .fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+    transition: width .3s cubic-bezier(.2,.7,.3,1);
+  }
+
+  /* ---------- sections ---------- */
+
+  .section { padding: 0 var(--pad); margin-top: 26px; }
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .section-head .eyebrow { white-space: nowrap; }
+  .section-head .rule { flex: 1; height: 1px; background: var(--line); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .card.done { border-color: color-mix(in srgb, var(--z-target) 45%, var(--line)); }
+
+  .card-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 13px 14px 11px;
+  }
+  .card-head .name {
+    font-size: 16px;
+    font-weight: 650;
+    letter-spacing: -.012em;
+    margin: 0;
+    flex: 1;
+  }
+  .card-head .plan {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .card-head .aside {
+    font-size: 12px;
+    color: var(--faint);
+    margin-top: 3px;
+    font-style: italic;
+  }
+  .tick {
+    flex: 0 0 auto;
+    width: 20px; height: 20px;
+    border-radius: 999px;
+    border: 1.5px solid var(--line-strong);
+    display: grid; place-items: center;
+    margin-top: 2px;
+    color: transparent;
+    font-size: 11px;
+    transition: all .18s;
+  }
+  .card.done .tick {
+    background: var(--z-target);
+    border-color: var(--z-target);
+    color: var(--bg);
+  }
+
+  .last {
+    font-size: 11.5px;
+    color: var(--faint);
+    padding: 0 14px 10px;
+    margin-top: -6px;
+    letter-spacing: .01em;
+  }
+  .last b { color: var(--muted); font-weight: 600; }
+
+  .detail-list {
+    margin: -4px 0 10px;
+    padding: 0 14px 0 30px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .detail-list li { margin: 2px 0; }
+
+  /* ---------- set rows ---------- */
+
+  .sets { border-top: 1px solid var(--line); }
+  .setrow {
+    padding: 10px 14px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .setrow:last-child { border-bottom: 0; }
+
+  .setline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 9px;
+  }
+  .setno {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: var(--faint);
+    width: 44px;
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .num {
+    font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: center;
+    width: 62px;
+    padding: 7px 4px;
+    border: 1px solid var(--line-strong);
+    border-radius: 9px;
+    background: var(--raised);
+    color: var(--text);
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .num.reps { width: 52px; }
+  .num.wide { width: 78px; }
+  .num::placeholder { color: var(--faint); font-weight: 500; }
+  .num:focus { border-color: var(--accent); background: var(--surface); outline: none; }
+  .unit { font-size: 12px; color: var(--faint); }
+  .times { font-size: 13px; color: var(--faint); }
+  .setline .spacer { flex: 1; }
+
+  /* ---------- RPE stack ---------- */
+
+  .rpe {
+    display: flex;
+    gap: 4px;
+  }
+  .rpe-b {
+    flex: 1;
+    min-height: 42px;
+    border: 1px solid var(--line-strong);
+    background: var(--raised);
+    border-radius: 10px;
+    font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--muted);
+    position: relative;
+    transition: background .12s, color .12s, border-color .12s, transform .08s;
+    padding: 0;
+  }
+  .rpe-b:active { transform: scale(.94); }
+  .rpe-b.less { flex: 0 0 46px; font-size: 13px; }
+  .rpe-b[data-v="8"]::before {
+    content: "";
+    position: absolute;
+    top: -5px; left: 50%;
+    transform: translateX(-50%);
+    width: 14px; height: 2px;
+    border-radius: 2px;
+    background: var(--line-strong);
+  }
+  .rpe-b.lit {
+    background: color-mix(in srgb, var(--zc) 16%, var(--surface));
+    border-color: color-mix(in srgb, var(--zc) 32%, var(--line-strong));
+    color: var(--zc);
+  }
+  .rpe-b.on {
+    background: var(--zc);
+    border-color: var(--zc);
+    color: var(--bg);
+    font-weight: 700;
+  }
+  .rpe[data-zone="easy"]   { --zc: var(--z-easy); }
+  .rpe[data-zone="under"]  { --zc: var(--z-under); }
+  .rpe[data-zone="target"] { --zc: var(--z-target); }
+  .rpe[data-zone="over"]   { --zc: var(--z-over); }
+  .rpe[data-zone="max"]    { --zc: var(--z-max); }
+
+  .rpe-low {
+    display: none;
+    gap: 4px;
+    margin-top: 4px;
+  }
+  .rpe-low.open { display: flex; }
+
+  /* ---------- notes / cardio ---------- */
+
+  .card-foot {
+    border-top: 1px solid var(--line);
+    padding: 10px 14px 12px;
+  }
+  .note {
+    width: 100%;
+    border: 1px solid var(--line-strong);
+    background: var(--raised);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font: inherit;
+    font-size: 14px;
+    resize: vertical;
+    min-height: 40px;
+    -webkit-appearance: none;
+  }
+  .note:focus { border-color: var(--accent); background: var(--surface); outline: none; }
+  .note::placeholder { color: var(--faint); }
+
+  .cardio-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    padding: 11px 14px;
+    border-top: 1px solid var(--line);
+  }
+  .field { display: flex; align-items: center; gap: 6px; }
+  .field label { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); font-weight: 650; }
+  .machine {
+    flex: 1 1 100%;
+    border: 1px solid var(--line-strong);
+    background: var(--raised);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 8px 11px;
+    font: inherit;
+    font-size: 14px;
+    -webkit-appearance: none;
+  }
+  .machine:focus { border-color: var(--accent); background: var(--surface); outline: none; }
+
+  /* ---------- checklist ---------- */
+
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 12px 14px;
+  }
+  .check:last-child { border-bottom: 0; }
+  .check .box {
+    flex: 0 0 auto;
+    width: 22px; height: 22px;
+    border-radius: 7px;
+    border: 1.5px solid var(--line-strong);
+    display: grid; place-items: center;
+    color: transparent;
+    font-size: 12px;
+    transition: all .15s;
+  }
+  .check.on .box { background: var(--z-target); border-color: var(--z-target); color: var(--bg); }
+  .check.on .ctext { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line-strong); }
+  .check.on .ctext small { text-decoration: none; }
+  .ctext { font-size: 15px; flex: 1; }
+  .ctext small { display: block; color: var(--faint); font-size: 12px; }
+
+  /* ---------- goals ---------- */
+
+  details.goals {
+    margin: 18px var(--pad) 0;
+    background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+    border-radius: var(--r);
+    overflow: hidden;
+  }
+  details.goals summary {
+    padding: 12px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    cursor: pointer;
+    list-style: none;
+  }
+  details.goals summary::-webkit-details-marker { display: none; }
+  details.goals summary::after { content: " ›"; }
+  details.goals[open] summary::after { content: " ⌄"; }
+  details.goals .body {
+    padding: 0 16px 14px;
+    font-size: 14px;
+    color: var(--text);
+  }
+  details.goals .body p { margin: 0 0 8px; }
+  details.goals .body ol { margin: 0 0 8px; padding-left: 20px; }
+  details.goals .body li { margin: 3px 0; }
+
+  /* ---------- footer actions ---------- */
+
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 28px var(--pad) 0;
+  }
+  .btn {
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    border-radius: 11px;
+    padding: 12px 10px;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+  }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .btn.span { grid-column: 1 / -1; }
+  .btn:active { transform: scale(.985); }
+
+  .fineprint {
+    padding: 16px var(--pad) 0;
+    font-size: 11.5px;
+    color: var(--faint);
+    line-height: 1.5;
+  }
+
+  /* ---------- import screen / sheet ---------- */
+
+  .sheet-wrap {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--bg) 70%, rgba(0,0,0,.5));
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .sheet-wrap.open { display: flex; }
+  .sheet {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    border-radius: 18px 18px 0 0;
+    width: 100%;
+    max-width: 560px;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 18px var(--pad) calc(20px + env(safe-area-inset-bottom));
+    box-shadow: 0 -20px 60px -30px rgba(0,0,0,.7);
+  }
+  .sheet h2 {
+    font-size: 20px;
+    font-weight: 750;
+    letter-spacing: -.02em;
+    margin: 0 0 4px;
+  }
+  .sheet p.lede { font-size: 13.5px; color: var(--muted); margin: 0 0 14px; }
+  .sheet textarea {
+    width: 100%;
+    min-height: 220px;
+    border: 1px solid var(--line-strong);
+    background: var(--raised);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 12px;
+    font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px;
+    line-height: 1.5;
+    resize: vertical;
+    -webkit-appearance: none;
+  }
+  .sheet textarea:focus { border-color: var(--accent); outline: none; }
+  .sheet .row { display: flex; gap: 8px; margin-top: 12px; }
+  .sheet .row .btn { flex: 1; }
+
+  .empty {
+    padding: 60px var(--pad) 0;
+    text-align: center;
+  }
+  .empty .split { font-size: 26px; }
+  .empty p { color: var(--muted); font-size: 14.5px; max-width: 34ch; margin: 0 auto 18px; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 20px);
+    background: var(--text);
+    color: var(--bg);
+    padding: 11px 18px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 600;
+    z-index: 60;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s, transform .2s;
+    max-width: 90vw;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+
+<script type="text/plain" id="seed"></script>
+
+<script>
+  // A blank screen in the middle of a workout is the worst outcome, so say
+  // what broke and keep the saved data reachable.
+  window.addEventListener("error", function (e) {
+    var app = document.getElementById("app");
+    if (!app || app.innerHTML.length > 200) return;
+    app.innerHTML =
+      '<div class="empty"><div class="eyebrow">Something broke</div>' +
+      '<h2 class="split">The app didn&rsquo;t load</h2>' +
+      "<p>Your logged sets are still saved on this device. Copy the backup below and send it over.</p>" +
+      '<textarea class="note" readonly rows="4" style="font-family:ui-monospace,monospace;font-size:11px">' +
+      (localStorage.getItem("gymlog.v1") || "(nothing saved yet)") +
+      "</textarea>" +
+      '<p class="fineprint">' + String(e.message || "Unknown error") + "</p></div>";
+  });
+</script>
+
+<div id="app"></div>
+
+<div class="sheet-wrap" id="sheetWrap">
+  <div class="sheet">
+    <h2 id="sheetTitle">Import next week</h2>
+    <p class="lede" id="sheetLede">Paste the whole week from ChatGPT. Days, exercises, sets and weights get read automatically.</p>
+    <textarea id="importBox" placeholder="TUESDAY – PUSH&#10;Cardio&#10;Treadmill&#10;…" spellcheck="false"></textarea>
+    <div class="row">
+      <button class="btn" id="sheetCancel">Cancel</button>
+      <button class="btn primary" id="sheetGo">Read the week</button>
+    </div>
+    <p class="fineprint" style="padding-left:0;padding-right:0">A JSON backup pasted here restores everything instead.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var DAY_NAMES = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
+  var STORE_KEY = "gymlog.v1";
+  // Every pattern below is written with \u escapes rather than literal
+  // punctuation so a mis-declared charset can't corrupt a character class.
+  // Only a dash with space around it separates a name from its prescription —
+  // "Bent-Knee Calf Stretch" and "Figure-4 Stretch" must stay intact.
+  var DASH = /\s+[\u2012\u2013\u2014-]\s+/;
+  var EMOJI = /[\u{1F300}-\u{1FAFF}\u2600-\u27BF\u2B00-\u2BFF\uFE0F]/gu;
+  var BULLET = /^[*\u2022\u00B7-]\s*(.+)$/;
+  var PRESCRIPTION = /^(\d+)\s*[\u00D7xX*]\s*(\d+)\s*(?:@\s*(.+))?$/;
+  var DAY_HEAD = /^(SUNDAY|MONDAY|TUESDAY|WEDNESDAY|THURSDAY|FRIDAY|SATURDAY)\b[\s\u2012\u2013\u2014\-:]*(.*)$/i;
+
+  /* ===================== parsing ===================== */
+
+  var SECTION_WORDS = {
+    "cardio": "cardio",
+    "conditioning": "cardio",
+    "strength": "strength",
+    "core": "strength",
+    "abs": "strength",
+    "accessory": "strength",
+    "accessories": "strength",
+    "finisher": "strength",
+    "circuit": "strength",
+    "stretching": "checklist",
+    "stretches": "checklist",
+    "mobility": "checklist",
+    "warmup": "checklist",
+    "warm-up": "checklist",
+    "cooldown": "checklist",
+    "cool-down": "checklist"
+  };
+
+  function parseProgram(text) {
+    var lines = text.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+    var days = [];
+    var notes = [];
+    var day = null, section = null, item = null;
+    var inNotes = false;
+
+    function pushItem(name) {
+      if (!day) return null;
+      if (!section) section = newSection(day, "Strength", "strength");
+      var aside = "";
+      var m = name.match(/^(.*?)\s*\((.+)\)\s*$/);
+      if (m && m[2].length > 3) { name = m[1].trim(); aside = m[2]; }
+      item = { name: name, aside: aside, sets: 0, reps: 0, weight: null, weightNote: "", planText: "", details: [], duration: null, attrs: [] };
+      section.items.push(item);
+      return item;
+    }
+
+    function newSection(d, title, kind) {
+      var s = { title: title, kind: kind, items: [] };
+      d.sections.push(s);
+      return s;
+    }
+
+    for (var i = 0; i < lines.length; i++) {
+      var raw = lines[i];
+      var line = raw.replace(/^[#>\s]+/, "").replace(/\*\*/g, "").trim();
+      if (!line) continue;
+
+      var bare = line.replace(EMOJI, "").trim();
+
+      // Goals / trailing coach notes
+      if (/^goals\b/i.test(bare) || /goals (for )?(this|the) week/i.test(bare)) { inNotes = true; continue; }
+      if (inNotes) { notes.push(bare.replace(/^\d+[.)]\s*/, "")); continue; }
+
+      // Day header
+      var dm = bare.match(DAY_HEAD);
+      if (dm) {
+        day = { name: dm[1].toUpperCase(), title: (dm[2] || "").trim(), sections: [] };
+        days.push(day);
+        section = null; item = null;
+        continue;
+      }
+      if (!day) continue;
+
+      // Section header
+      var key = bare.toLowerCase().replace(/[:.]$/, "");
+      if (SECTION_WORDS[key]) {
+        section = newSection(day, bare.replace(/[:.]$/, ""), SECTION_WORDS[key]);
+        item = null;
+        continue;
+      }
+
+      // Prescription: 3 × 10 @ 70 lbs
+      var pm = bare.match(PRESCRIPTION);
+      if (pm && item) {
+        item.sets = parseInt(pm[1], 10);
+        item.reps = parseInt(pm[2], 10);
+        item.planText = bare;
+        if (pm[3]) {
+          var wm = pm[3].match(/([\d.]+)\s*(lbs?|kg|#)?\s*(.*)$/i);
+          if (wm) {
+            item.weight = parseFloat(wm[1]);
+            item.weightNote = (wm[3] || "").trim();
+          }
+        }
+        continue;
+      }
+
+      // Bullet
+      var bm = bare.match(BULLET);
+      if (bm) {
+        var b = bm[1].trim();
+        if (section && section.kind === "checklist") {
+          var parts = b.split(DASH);
+          var it = pushItem(parts[0].trim());
+          if (it && parts.length > 1) it.planText = parts.slice(1).join(" – ").trim();
+        } else if (item) {
+          item.details.push(b);
+        } else if (section) {
+          var it2 = pushItem(b);
+          if (it2) it2.details = [];
+        }
+        continue;
+      }
+
+      // Duration
+      var dur = bare.match(/^(\d+)\s*(?:min|mins|minute|minutes)\b\s*(.*)$/i);
+      if (dur) {
+        if (item) { item.duration = parseInt(dur[1], 10); }
+        else { var it3 = pushItem(bare); if (it3) it3.duration = parseInt(dur[1], 10); }
+        continue;
+      }
+
+      // Attribute: Resistance 5 / Incline 5 / Level 8
+      var at = bare.match(/^(Resistance|Incline|Level|Speed|Pace|Watts|RPM|Grade)\s+([\d.]+)\s*$/i);
+      if (at && item) { item.attrs.push(at[1] + " " + at[2]); continue; }
+
+      // Otherwise: a new exercise
+      pushItem(bare);
+    }
+
+    // drop empty sections/days
+    days.forEach(function (d) {
+      d.sections = d.sections.filter(function (s) { return s.items.length; });
+    });
+    days = days.filter(function (d) { return d.sections.length; });
+
+    return { days: days, notes: notes };
+  }
+
+  /* ===================== state ===================== */
+
+  var state = load();
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        var s = JSON.parse(raw);
+        if (s && s.weeks) return s;
+      }
+    } catch (e) { /* fall through to seed */ }
+    return null;
+  }
+
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+    catch (e) { toast("Couldn't save — storage is full or blocked"); }
+  }
+
+  function freshState() {
+    if (state && state.weeks) return;
+    state = { weeks: [], log: {}, activeWeek: null, activeDay: null };
+    // #seed ships empty so no training data lives in a public repo. Drop a
+    // program in there and it loads on first run instead of the paste screen.
+    var seed = (document.getElementById("seed").textContent || "").trim();
+    if (seed) addWeek(parseProgram(seed));
+  }
+
+  function addWeek(prog) {
+    if (!prog.days.length) return false;
+    var id = "w" + Date.now().toString(36);
+    var week = {
+      id: id,
+      created: new Date().toISOString(),
+      label: weekLabel(new Date()),
+      days: prog.days,
+      notes: prog.notes
+    };
+    state.weeks.unshift(week);
+    state.activeWeek = id;
+    state.activeDay = defaultDayIdx(week);
+    save();
+    return true;
+  }
+
+  function weekLabel(d) {
+    var mo = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    return "Week of " + mo[d.getMonth()] + " " + d.getDate();
+  }
+
+  function activeWeek() {
+    var w = state.weeks.filter(function (x) { return x.id === state.activeWeek; })[0];
+    return w || state.weeks[0];
+  }
+
+  function defaultDayIdx(week) {
+    var today = DAY_NAMES[new Date().getDay()];
+    for (var i = 0; i < week.days.length; i++) if (week.days[i].name === today) return i;
+    return 0;
+  }
+
+  /* ---- log access ---- */
+
+  function itemKey(weekId, di, si, ii) {
+    return weekId + "|" + di + "|" + si + "|" + ii;
+  }
+
+  function entry(key, create) {
+    var e = state.log[key];
+    if (!e && create) { e = state.log[key] = { sets: [], note: "", done: false }; }
+    return e;
+  }
+
+  function setEntry(key, idx, create) {
+    var e = entry(key, create);
+    if (!e) return null;
+    if (!e.sets[idx]) {
+      if (!create) return null;
+      e.sets[idx] = { w: "", r: "", rpe: null };
+    }
+    return e.sets[idx];
+  }
+
+  /* ===================== helpers ===================== */
+
+  function zoneOf(v) {
+    if (v == null) return null;
+    if (v <= 5) return "easy";
+    if (v <= 7) return "under";
+    if (v === 8) return "target";
+    if (v === 9) return "over";
+    return "max";
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function planLine(item) {
+    var bits = [];
+    if (item.sets && item.reps) bits.push(item.sets + " × " + item.reps);
+    if (item.weight != null) bits.push("@ " + trimNum(item.weight) + " lb" + (item.weightNote ? " " + item.weightNote : ""));
+    if (item.duration) bits.push(item.duration + " min");
+    if (item.attrs.length) bits.push(item.attrs.join(" · "));
+    if (!bits.length && item.planText) bits.push(item.planText);
+    return bits.join("  ");
+  }
+
+  function trimNum(n) {
+    return String(Math.round(n * 100) / 100);
+  }
+
+  function norm(name) {
+    return String(name).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  }
+
+  // Most recent logged performance of this exercise from a *previous* week
+  function lastTime(item, currentWeekId) {
+    var target = norm(item.name);
+    for (var w = 0; w < state.weeks.length; w++) {
+      var week = state.weeks[w];
+      if (week.id === currentWeekId) continue;
+      for (var di = 0; di < week.days.length; di++) {
+        var day = week.days[di];
+        for (var si = 0; si < day.sections.length; si++) {
+          var sec = day.sections[si];
+          for (var ii = 0; ii < sec.items.length; ii++) {
+            if (norm(sec.items[ii].name) !== target) continue;
+            var e = state.log[itemKey(week.id, di, si, ii)];
+            if (!e) continue;
+            var logged = (e.sets || []).filter(function (s) { return s && (s.rpe != null || s.w || s.r); });
+            if (!logged.length && !e.cardio) continue;
+            // Carry that week's own item: a blank weight box means "as
+            // prescribed *then*", which is not this week's prescription.
+            return { week: week, e: e, logged: logged, item: sec.items[ii] };
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  function lastTimeText(item, weekId) {
+    var lt = lastTime(item, weekId);
+    if (!lt) return "";
+    var then = lt.item;
+    var parts = lt.logged.map(function (s) {
+      var w = s.w !== "" && s.w != null ? s.w : (then.weight != null ? trimNum(then.weight) : "");
+      var r = s.r !== "" && s.r != null ? s.r : (then.reps || "");
+      var txt = w ? w + "×" + r : String(r);
+      return txt + (s.rpe != null ? " @" + s.rpe : "");
+    });
+    if (!parts.length && lt.e.cardio) {
+      var c = lt.e.cardio;
+      parts = [(c.min ? c.min + " min" : "") + (c.level ? " · " + c.level : "") + (c.rpe != null ? " @" + c.rpe : "")];
+    }
+    return "<b>Last time</b> · " + esc(lt.week.label) + " · " + esc(parts.join(", "));
+  }
+
+  /* ===================== render ===================== */
+
+  var app = document.getElementById("app");
+
+  function render() {
+    if (!state.weeks.length) { renderEmpty(); return; }
+    var week = activeWeek();
+    if (state.activeDay == null || state.activeDay >= week.days.length) state.activeDay = defaultDayIdx(week);
+    var day = week.days[state.activeDay];
+    var today = DAY_NAMES[new Date().getDay()];
+
+    var h = "";
+
+    /* header */
+    h += '<header class="bar">';
+    h += '<div class="bar-top">';
+    h += '<h1 class="wordmark">Gym<span>Log</span></h1>';
+    h += '<button class="week-label" data-act="cycleweek">' + esc(week.label) + (state.weeks.length > 1 ? " ▾" : "") + "</button>";
+    h += "</div>";
+    h += '<div class="days">';
+    week.days.forEach(function (d, i) {
+      var p = progressFor(week, i);
+      var cls = "day-pill";
+      if (i === state.activeDay) cls += " on";
+      if (d.name === today) cls += " today";
+      if (p.total && p.done >= p.total) cls += " full";
+      else if (p.done > 0) cls += " part";
+      h += '<button class="' + cls + '" data-act="day" data-i="' + i + '"><span class="dot"></span>' + esc(d.name.slice(0, 3)) + "</button>";
+    });
+    h += "</div></header>";
+
+    /* day head */
+    var prog = progressFor(week, state.activeDay);
+    var pct = prog.total ? Math.round((prog.done / prog.total) * 100) : 0;
+    h += '<div class="day-head">';
+    h += '<div class="eyebrow">' + esc(day.name) + (day.name === today ? " · today" : "") + "</div>";
+    h += '<h2 class="split">' + esc(day.title || "Workout") + "</h2>";
+    h += '<div class="meter"><div class="track"><div class="fill" id="progFill" style="width:' + pct + '%"></div></div>';
+    h += '<span class="mono" id="progText">' + prog.done + "/" + prog.total + "</span></div>";
+    h += "</div>";
+
+    /* goals */
+    if (week.notes && week.notes.length) {
+      h += '<details class="goals"><summary>Goals this week</summary><div class="body">';
+      h += "<ol>";
+      week.notes.forEach(function (n) { h += "<li>" + esc(n) + "</li>"; });
+      h += "</ol></div></details>";
+    }
+
+    /* sections */
+    day.sections.forEach(function (sec, si) {
+      h += '<div class="section">';
+      h += '<div class="section-head"><span class="eyebrow">' + esc(sec.title) + '</span><span class="rule"></span></div>';
+      if (sec.kind === "checklist") {
+        h += '<div class="card">';
+        sec.items.forEach(function (item, ii) {
+          var key = itemKey(week.id, state.activeDay, si, ii);
+          var e = state.log[key];
+          var on = e && e.done;
+          h += '<button class="check' + (on ? " on" : "") + '" data-act="check" data-key="' + key + '">';
+          h += '<span class="box">✓</span><span class="ctext">' + esc(item.name);
+          if (item.planText) h += "<small>" + esc(item.planText) + "</small>";
+          h += "</span></button>";
+        });
+        h += "</div>";
+      } else {
+        sec.items.forEach(function (item, ii) {
+          h += renderItem(week, state.activeDay, si, ii, item, sec.kind);
+        });
+      }
+      h += "</div>";
+    });
+
+    /* actions */
+    h += '<div class="actions">';
+    h += '<button class="btn primary span" data-act="copy">Copy week summary for ChatGPT</button>';
+    h += '<button class="btn" data-act="import">Import next week</button>';
+    h += '<button class="btn" data-act="backup">Back up data</button>';
+    h += "</div>";
+    h += '<p class="fineprint">Everything is stored on this device only. Tap a rating again to clear it. “‹6” opens the 1–5 range.</p>';
+
+    app.innerHTML = h;
+    window.scrollTo(0, 0);
+  }
+
+  function renderItem(week, di, si, ii, item, kind) {
+    var key = itemKey(week.id, di, si, ii);
+    var e = state.log[key] || {};
+    var done = isItemDone(item, kind, e);
+    var h = '<div class="card' + (done ? " done" : "") + '" data-card="' + key + '">';
+
+    h += '<div class="card-head"><div style="flex:1"><h3 class="name">' + esc(item.name) + "</h3>";
+    var pl = planLine(item);
+    if (pl) h += '<div class="plan mono">' + esc(pl) + "</div>";
+    if (item.aside) h += '<div class="aside">' + esc(item.aside) + "</div>";
+    h += '</div><span class="tick">✓</span></div>';
+
+    var lt = lastTimeText(item, week.id);
+    if (lt) h += '<div class="last mono">' + lt + "</div>";
+
+    if (item.details.length) {
+      h += '<ul class="detail-list">';
+      item.details.forEach(function (d) { h += "<li>" + esc(d) + "</li>"; });
+      h += "</ul>";
+    }
+
+    if (kind === "cardio") {
+      var c = e.cardio || {};
+      h += '<div class="cardio-grid">';
+      h += '<input class="machine" data-act="cardio" data-key="' + key + '" data-f="machine" placeholder="Machine / what you did" value="' + esc(c.machine || "") + '">';
+      h += '<div class="field"><label>Min</label><input class="num" inputmode="decimal" data-act="cardio" data-key="' + key + '" data-f="min" placeholder="' + (item.duration || "—") + '" value="' + esc(c.min || "") + '"></div>';
+      h += '<div class="field"><label>Level / mph</label><input class="num wide" inputmode="decimal" data-act="cardio" data-key="' + key + '" data-f="level" placeholder="—" value="' + esc(c.level || "") + '"></div>';
+      h += "</div>";
+      h += '<div class="setrow">' + rpeStrip(key, 0, c.rpe) + "</div>";
+    } else {
+      var n = Math.max(item.sets || 0, 1);
+      h += '<div class="sets">';
+      for (var s = 0; s < n; s++) {
+        var sd = (e.sets && e.sets[s]) || {};
+        h += '<div class="setrow">';
+        h += '<div class="setline"><span class="setno">SET ' + (s + 1) + "</span>";
+        h += '<input class="num" inputmode="decimal" data-act="set" data-key="' + key + '" data-i="' + s + '" data-f="w" placeholder="' + (item.weight != null ? trimNum(item.weight) : "—") + '" value="' + esc(sd.w || "") + '">';
+        h += '<span class="unit">lb</span><span class="times">×</span>';
+        h += '<input class="num reps" inputmode="numeric" data-act="set" data-key="' + key + '" data-i="' + s + '" data-f="r" placeholder="' + (item.reps || "—") + '" value="' + esc(sd.r || "") + '">';
+        h += '<span class="spacer"></span></div>';
+        h += rpeStrip(key, s, sd.rpe);
+        h += "</div>";
+      }
+      h += "</div>";
+    }
+
+    h += '<div class="card-foot"><textarea class="note" data-act="note" data-key="' + key + '" placeholder="Note — how it felt, any pain, form cues" rows="1">' + esc(e.note || "") + "</textarea></div>";
+    h += "</div>";
+    return h;
+  }
+
+  function rpeStrip(key, idx, val) {
+    var zone = zoneOf(val) || "easy";
+    var h = '<div class="rpe" data-zone="' + zone + '" data-key="' + key + '" data-i="' + idx + '">';
+    h += '<button class="rpe-b less' + (val != null && val <= 5 ? " on" : "") + '" data-act="less">' + (val != null && val <= 5 ? val : "‹6") + "</button>";
+    for (var v = 6; v <= 10; v++) {
+      var cls = "rpe-b";
+      if (val != null && val >= 6) {
+        if (v === val) cls += " on";
+        else if (v < val) cls += " lit";
+      }
+      h += '<button class="' + cls + '" data-act="rpe" data-v="' + v + '">' + v + "</button>";
+    }
+    h += "</div>";
+    h += '<div class="rpe-low' + (val != null && val <= 5 ? " open" : "") + '" data-zone="easy" data-key="' + key + '" data-i="' + idx + '">';
+    for (var lv = 1; lv <= 5; lv++) {
+      h += '<button class="rpe-b' + (val === lv ? " on" : "") + '" data-act="rpe" data-v="' + lv + '" style="--zc:var(--z-easy)">' + lv + "</button>";
+    }
+    h += "</div>";
+    return h;
+  }
+
+  function renderEmpty() {
+    app.innerHTML =
+      '<div class="empty"><div class="eyebrow">Nothing loaded</div>' +
+      '<h2 class="split">Paste this week&rsquo;s workout</h2>' +
+      "<p>Copy what ChatGPT gave you on Sunday and drop it in. The days, exercises, sets and weights get read out automatically.</p>" +
+      '<div class="actions" style="padding-top:0"><button class="btn primary span" data-act="import">Paste the week</button></div></div>';
+  }
+
+  /* ---- progress ---- */
+
+  function isItemDone(item, kind, e) {
+    if (!e) return false;
+    if (kind === "checklist") return !!e.done;
+    if (kind === "cardio") return !!(e.cardio && e.cardio.rpe != null);
+    var n = Math.max(item.sets || 0, 1);
+    var c = 0;
+    for (var i = 0; i < n; i++) if (e.sets && e.sets[i] && e.sets[i].rpe != null) c++;
+    return c >= n;
+  }
+
+  function progressFor(week, di) {
+    var day = week.days[di];
+    var done = 0, total = 0;
+    day.sections.forEach(function (sec, si) {
+      sec.items.forEach(function (item, ii) {
+        var e = state.log[itemKey(week.id, di, si, ii)];
+        total++;
+        if (isItemDone(item, sec.kind, e)) done++;
+      });
+    });
+    return { done: done, total: total };
+  }
+
+  function refreshProgress() {
+    var week = activeWeek();
+    var p = progressFor(week, state.activeDay);
+    var fill = document.getElementById("progFill");
+    var txt = document.getElementById("progText");
+    if (fill) fill.style.width = (p.total ? Math.round((p.done / p.total) * 100) : 0) + "%";
+    if (txt) txt.textContent = p.done + "/" + p.total;
+    var pill = document.querySelector('.day-pill[data-i="' + state.activeDay + '"]');
+    if (pill) {
+      pill.classList.toggle("full", p.total > 0 && p.done >= p.total);
+      pill.classList.toggle("part", p.done > 0 && p.done < p.total);
+    }
+  }
+
+  function refreshCard(key) {
+    var card = document.querySelector('[data-card="' + key + '"]');
+    if (!card) return;
+    var loc = key.split("|");
+    var week = activeWeek();
+    var sec = week.days[+loc[1]].sections[+loc[2]];
+    var item = sec.items[+loc[3]];
+    card.classList.toggle("done", isItemDone(item, sec.kind, state.log[key]));
+    refreshProgress();
+  }
+
+  function paintStrip(strip, val) {
+    strip.dataset.zone = zoneOf(val) || "easy";
+    var less = strip.querySelector('[data-act="less"]');
+    less.textContent = val != null && val <= 5 ? val : "‹6";
+    less.classList.toggle("on", val != null && val <= 5);
+    Array.prototype.forEach.call(strip.querySelectorAll('[data-act="rpe"]'), function (b) {
+      var v = +b.dataset.v;
+      b.classList.toggle("on", val === v);
+      b.classList.toggle("lit", val != null && val >= 6 && v < val && v >= 6);
+    });
+    var low = strip.nextElementSibling;
+    if (low && low.classList.contains("rpe-low")) {
+      Array.prototype.forEach.call(low.querySelectorAll("[data-v]"), function (b) {
+        b.classList.toggle("on", val === +b.dataset.v);
+      });
+    }
+  }
+
+  /* ===================== events ===================== */
+
+  document.addEventListener("click", function (ev) {
+    var el = ev.target.closest("[data-act]");
+    if (!el) return;
+    var act = el.dataset.act;
+
+    if (act === "day") {
+      state.activeDay = +el.dataset.i;
+      save(); render();
+    } else if (act === "cycleweek") {
+      if (state.weeks.length < 2) { toast(activeWeek().label); return; }
+      var idx = state.weeks.findIndex(function (w) { return w.id === state.activeWeek; });
+      var next = state.weeks[(idx + 1) % state.weeks.length];
+      state.activeWeek = next.id;
+      state.activeDay = defaultDayIdx(next);
+      save(); render();
+    } else if (act === "rpe") {
+      var strip = el.closest(".rpe") || el.closest(".rpe-low");
+      var key = strip.dataset.key, i = +strip.dataset.i;
+      var v = +el.dataset.v;
+      var target = strip.classList.contains("rpe-low") ? strip.previousElementSibling : strip;
+      var e = entry(key, true);
+      var cur;
+      if (isCardio(key)) {
+        e.cardio = e.cardio || {};
+        cur = e.cardio.rpe;
+        e.cardio.rpe = cur === v ? null : v;
+        paintStrip(target, e.cardio.rpe);
+      } else {
+        var sd = setEntry(key, i, true);
+        cur = sd.rpe;
+        sd.rpe = cur === v ? null : v;
+        paintStrip(target, sd.rpe);
+      }
+      save(); refreshCard(key); buzz();
+    } else if (act === "less") {
+      var strip2 = el.closest(".rpe");
+      var low = strip2.nextElementSibling;
+      if (low) low.classList.toggle("open");
+    } else if (act === "check") {
+      var k = el.dataset.key;
+      var en = entry(k, true);
+      en.done = !en.done;
+      el.classList.toggle("on", en.done);
+      save(); refreshProgress(); buzz();
+    } else if (act === "import") {
+      openSheet();
+    } else if (act === "copy") {
+      copySummary();
+    } else if (act === "backup") {
+      backup();
+    }
+  });
+
+  function isCardio(key) {
+    var loc = key.split("|");
+    var week = state.weeks.filter(function (w) { return w.id === loc[0]; })[0];
+    if (!week) return false;
+    return week.days[+loc[1]].sections[+loc[2]].kind === "cardio";
+  }
+
+  document.addEventListener("input", function (ev) {
+    var el = ev.target;
+    var act = el.dataset && el.dataset.act;
+    if (!act) return;
+    var key = el.dataset.key;
+    if (act === "set") {
+      var sd = setEntry(key, +el.dataset.i, true);
+      sd[el.dataset.f] = el.value.trim();
+      save();
+    } else if (act === "cardio") {
+      var e = entry(key, true);
+      e.cardio = e.cardio || {};
+      e.cardio[el.dataset.f] = el.value.trim();
+      save();
+    } else if (act === "note") {
+      var e2 = entry(key, true);
+      e2.note = el.value;
+      el.style.height = "auto";
+      el.style.height = Math.min(el.scrollHeight, 220) + "px";
+      save();
+    }
+  });
+
+  document.addEventListener("focusin", function (ev) {
+    if (ev.target.classList && ev.target.classList.contains("num")) {
+      setTimeout(function () { try { ev.target.select(); } catch (e) {} }, 0);
+    }
+  });
+
+  function buzz() {
+    if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} }
+  }
+
+  /* ===================== sheet ===================== */
+
+  var sheetWrap = document.getElementById("sheetWrap");
+  var importBox = document.getElementById("importBox");
+
+  function openSheet() {
+    importBox.value = "";
+    sheetWrap.classList.add("open");
+    setTimeout(function () { importBox.focus(); }, 60);
+  }
+  function closeSheet() { sheetWrap.classList.remove("open"); }
+
+  document.getElementById("sheetCancel").addEventListener("click", closeSheet);
+  sheetWrap.addEventListener("click", function (e) { if (e.target === sheetWrap) closeSheet(); });
+
+  document.getElementById("sheetGo").addEventListener("click", function () {
+    var text = importBox.value.trim();
+    if (!text) { toast("Nothing pasted yet"); return; }
+
+    // Backup restore
+    if (text.charAt(0) === "{") {
+      try {
+        var obj = JSON.parse(text);
+        if (obj && obj.weeks) {
+          state = obj;
+          save(); closeSheet(); render();
+          toast("Restored " + obj.weeks.length + " week" + (obj.weeks.length === 1 ? "" : "s"));
+          return;
+        }
+      } catch (e) { /* not JSON, treat as a workout */ }
+    }
+
+    var prog = parseProgram(text);
+    if (!prog.days.length) {
+      toast("Couldn't find any days — needs lines like “TUESDAY – PUSH”");
+      return;
+    }
+    addWeek(prog);
+    closeSheet();
+    render();
+    var n = prog.days.reduce(function (a, d) {
+      return a + d.sections.reduce(function (b, s) { return b + s.items.length; }, 0);
+    }, 0);
+    toast(prog.days.length + " days · " + n + " exercises loaded");
+  });
+
+  /* ===================== export ===================== */
+
+  function buildSummary() {
+    var week = activeWeek();
+    var out = [week.label.toUpperCase(), ""];
+    week.days.forEach(function (day, di) {
+      var lines = [];
+      day.sections.forEach(function (sec, si) {
+        var secLines = [];
+        sec.items.forEach(function (item, ii) {
+          var e = state.log[itemKey(week.id, di, si, ii)];
+          if (!e) return;
+          if (sec.kind === "checklist") {
+            if (e.done) secLines.push("  " + item.name + " — done");
+            return;
+          }
+          if (sec.kind === "cardio") {
+            var c = e.cardio || {};
+            if (c.rpe == null && !c.min && !c.machine && !e.note) return;
+            var bits = [];
+            if (c.machine) bits.push(c.machine);
+            if (c.min) bits.push(c.min + " min");
+            if (c.level) bits.push("level/mph " + c.level);
+            if (c.rpe != null) bits.push("RPE " + c.rpe);
+            secLines.push("  " + item.name + (bits.length ? " — " + bits.join(", ") : ""));
+            if (e.note) secLines.push("    note: " + e.note);
+            return;
+          }
+          var logged = (e.sets || []).map(function (s, idx) {
+            if (!s || (s.rpe == null && !s.w && !s.r)) return null;
+            var w = s.w || (item.weight != null ? trimNum(item.weight) : "");
+            var r = s.r || (item.reps || "");
+            return (w ? w + "×" + r : String(r)) + (s.rpe != null ? " RPE " + s.rpe : "");
+          }).filter(Boolean);
+          if (!logged.length && !e.note) return;
+          var plan = planLine(item);
+          secLines.push("  " + item.name + (plan ? " (plan " + plan + ")" : ""));
+          if (logged.length) secLines.push("    " + logged.join("  |  "));
+          if (e.note) secLines.push("    note: " + e.note);
+        });
+        if (secLines.length) { lines.push(" " + sec.title.toUpperCase()); lines = lines.concat(secLines); }
+      });
+      if (lines.length) {
+        out.push(day.name + (day.title ? " – " + day.title : ""));
+        out = out.concat(lines, "");
+      }
+    });
+    if (out.length <= 2) return null;
+    out.push("RPE key: 6 easy, 7 comfortable, 8 about 2 reps left, 9 maybe 1 left, 10 none left.");
+    return out.join("\n");
+  }
+
+  function copySummary() {
+    var text = buildSummary();
+    if (!text) { toast("Nothing logged yet this week"); return; }
+    copyText(text);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        function () { toast("Copied — paste it to ChatGPT"); },
+        function () { fallbackCopy(text); }
+      );
+    } else fallbackCopy(text);
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+    toast(ok ? "Copied — paste it to ChatGPT" : "Couldn't copy automatically");
+  }
+
+  function backup() {
+    var json = JSON.stringify(state);
+    var name = "gym-log-backup.json";
+    if (window.claude && window.claude.downloads) {
+      window.claude.downloads.save({ filename: name, data: json }).then(
+        function () { toast("Backup saved"); },
+        function (err) {
+          if (err && err.code === "declined") return;
+          copyText(json);
+        }
+      );
+    } else {
+      copyText(json);
+      toast("Backup copied to the clipboard — paste it somewhere safe");
+    }
+  }
+
+  /* ===================== toast ===================== */
+
+  var toastEl = document.getElementById("toast");
+  var toastTimer;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2600);
+  }
+
+  /* ===================== wake lock ===================== */
+
+  var lock = null;
+  function keepAwake() {
+    if (!navigator.wakeLock) return;
+    navigator.wakeLock.request("screen").then(function (l) { lock = l; }, function () {});
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") keepAwake();
+  });
+
+  /* ===================== boot ===================== */
+
+  freshState();
+  if (!state.log) state.log = {};
+  render();
+  keepAwake();
+
+  // grow any pre-filled notes
+  Array.prototype.forEach.call(document.querySelectorAll(".note"), function (n) {
+    if (n.value) { n.style.height = "auto"; n.style.height = Math.min(n.scrollHeight, 220) + "px"; }
+  });
+})();
+</script>
